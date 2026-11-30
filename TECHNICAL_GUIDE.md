@@ -32,9 +32,9 @@ The API serves artist images as thumbnails: square JPEGs of at most 300 pixels a
 
 A scan skips the files that didn't change. After updating Echora to a version that reads more tags, read every file again with `app:library:scan --full`.
 
-Moving or renaming files (or whole folders) doesn't lose anything: a scan recognises a file by its audio, whatever its path, name or tags, and keeps its track with the new path and tags, so whatever points to the track stays valid. FLAC files carry a checksum of their audio, written by the encoder; for MP3 files, the scan reads the audio frames, without the tags. A copy is a new track, and so is a file whose audio changed (converted to another format, or replaced by another master). When several missing tracks have exactly the same audio (e.g. silent tracks), the one with the same title is chosen; if that doesn't tell them apart, the file is added as a new track.
+Moving or renaming files (or whole folders) doesn't lose anything: a scan recognizes a file by its audio, whatever its path, name or tags, and keeps its track with the new path and tags, so whatever points to the track stays valid. FLAC files carry a checksum of their audio, written by the encoder; for MP3 files, the scan reads the audio frames, without the tags. A copy is a new track, and so is a file whose audio changed (converted to another format, or replaced by another master). When several missing tracks have exactly the same audio (e.g. silent tracks), the one with the same title is chosen; if that doesn't tell them apart, the file is added as a new track.
 
-Tracks scanned by Echora versions older than this feature aren't recognised yet: run `app:library:scan --full` once, before moving files.
+Tracks scanned by Echora versions older than this feature aren't recognized yet: run `app:library:scan --full` once, before moving files.
 
 ## Accounts from the console
 
@@ -45,7 +45,7 @@ The console commands remain, to get back in when no administrator can (like `imm
 | `app:user:create <email> [--name=...] [--admin]` | Creates an account (its username comes from the email) |
 | `app:user:list` | Lists the accounts |
 | `app:user:password <username or email>` | Changes a password and signs the account out of every device |
-| `app:user:delete <username or email>` | Deletes an account, its playlists, favourites and picture, and signs it out |
+| `app:user:delete <username or email>` | Deletes an account, its playlists, favorites and picture, and signs it out |
 
 Run them with `docker compose exec php bin/console ...`.
 
@@ -102,9 +102,9 @@ Likewise, every album (also when embedded in a track) includes a `coverUrl`, and
 | `POST /api/transcodes` | Converts the next tracks of a queue to Opus in the background (202 at once; see below) |
 | `GET /api/albums/{id}/cover` | The cover image. Use the album's `coverUrl` |
 | `GET /api/artists/{id}/cover` | A thumbnail of the artist's image (JPEG, up to 300×300). Use the artist's `coverUrl` |
-| `PUT /api/{tracks,albums,artists}/{id}/favourite` | Adds the item to your favourites (204; adding it twice is fine) |
-| `DELETE /api/{tracks,albums,artists}/{id}/favourite` | Removes it from your favourites (204; also when it wasn't one) |
-| `GET /api/favourites/{tracks,albums,artists}` | Your favourites of that kind, newest first |
+| `PUT /api/{tracks,albums,artists}/{id}/favourite` | Adds the item to your favorites (204; adding it twice is fine) |
+| `DELETE /api/{tracks,albums,artists}/{id}/favourite` | Removes it from your favorites (204; also when it wasn't one) |
+| `GET /api/favourites/{tracks,albums,artists}` | Your favorites of that kind, newest first |
 | `GET /api/{tracks,albums,artists,playlists}/{id}/download?format=...` | What to download to play it offline: each track's signed URL, format, size and where to save it (see below) |
 | `GET /api/tracks/{id}/file[/opus]` | A track's file to download (an attachment), with HTTP Range support. Use the `url` of a download manifest |
 | `POST /api/tracks/{id}/plays` | Records that you listened to a track (204; optional `{"playedAt": "..."}`) |
@@ -121,9 +121,9 @@ Likewise, every album (also when embedded in a track) includes a `coverUrl`, and
 
 Responses are JSON-LD by default; send `Accept: application/json` for plain JSON. `PATCH` requests send their body as `application/merge-patch+json`.
 
-### Favourites
+### Favorites
 
-Each account keeps its own favourite tracks, albums and artists; no one else sees them. Every track, album and artist the API returns, in lists, single items and search results alike, says whether it is one of yours (`"favourite": true`), so a client can show it without asking again. A favourite goes away with its item (a track whose file was deleted, an album left without tracks); moving or renaming files keeps them, as tracks are recognised by their audio.
+Each account keeps its own favorite tracks, albums and artists; no one else sees them. Every track, album and artist the API returns, in lists, single items and search results alike, says whether it is one of yours (`"favourite": true`), so a client can show it without asking again. A favorite goes away with its item (a track whose file was deleted, an album left without tracks); moving or renaming files keeps them, as tracks are recognized by their audio.
 
 ### Converting ahead of time
 
@@ -176,7 +176,7 @@ The items of a playlist are tracks in an order, at most 10 000:
 - `PATCH /api/playlist_items/{id}` with `{"position": n}` moves the item there and shifts the ones in between; beyond the end means the end, a negative position is a `422`;
 - `DELETE /api/playlist_items/{id}` removes that appearance only.
 
-A track that a scan removes disappears from every playlist, and the others keep their order. Moving or renaming files keeps them, as tracks are recognised by their audio. Changes to the same playlist, and to the order of a user's playlists, are made one at a time, so two tabs or devices changing them at once never mix up the order. Positions are indexes in the order the API has when each request arrives: a client sends its moves one at a time, waiting for each answer, or a later move may be applied first and land one place off.
+A track that a scan removes disappears from every playlist, and the others keep their order. Moving or renaming files keeps them, as tracks are recognized by their audio. Changes to the same playlist, and to the order of a user's playlists, are made one at a time, so two tabs or devices changing them at once never mix up the order. Positions are indexes in the order the API has when each request arrives: a client sends its moves one at a time, waiting for each answer, or a later move may be applied first and land one place off.
 
 ### Search
 
@@ -231,7 +231,7 @@ To update, pull both repositories and run the `build` and `up` commands again: t
 
 After deploying, check the site from any machine with `scripts/smoke-test-prod.sh https://your-domain <username> <password>`. It needs an account and a scanned library, and leaves the library untouched (it signs in and out once, runs a quick scan when the account is an administrator, and makes 6 failed sign-ins with a made-up account to check the throttling, which leaves the real one alone). If the account has no profile picture, it gives it one for a moment and removes it.
 
-Spent refresh tokens are remembered in the database (the `cache_items` table) for 30 days, to recognise a stolen one.
+Spent refresh tokens are remembered in the database (the `cache_items` table) for 30 days, to recognize a stolen one.
 
 The `php` container runs its own scheduled jobs (`frankenphp/crontab`, with [Supercronic](https://github.com/aptible/supercronic)), so the host needs no cron. Times are in UTC:
 
@@ -244,7 +244,7 @@ Their output is in the container's logs (`docker compose ... logs php`), and so 
 
 ### Backups
 
-The database holds what no scan can bring back: accounts, playlists, favourites and listening history. It is backed up every night at 02:30 (UTC) with `pg_dump`, into the `backups` volume, and backups older than 14 days are deleted (`BACKUP_KEEP_DAYS` in `prod.env`; the latest one is always kept). A backup next to the database is lost with the disk: set `BACKUP_DIR` in `prod.env` to a folder of another disk or a NAS, owned by uid 33 (see `prod.env.example`), or copy the backups elsewhere now and then:
+The database holds what no scan can bring back: accounts, playlists, favorites and listening history. It is backed up every night at 02:30 (UTC) with `pg_dump`, into the `backups` volume, and backups older than 14 days are deleted (`BACKUP_KEEP_DAYS` in `prod.env`; the latest one is always kept). A backup next to the database is lost with the disk: set `BACKUP_DIR` in `prod.env` to a folder of another disk or a NAS, owned by uid 33 (see `prod.env.example`), or copy the backups elsewhere now and then:
 
 ```sh
 docker compose --env-file prod.env -f compose.yaml -f compose.prod.yaml cp php:/app/var/backups/prod ./echora-backups
@@ -286,7 +286,7 @@ docker compose exec php composer require <package>
 
 No secret is committed: `.env`, `.env.dev` and `.env.test` only hold defaults (and the public values of the tests). On its first start, the container generates `APP_SECRET` and `JWT_PASSPHRASE` for your machine in `.env.local`, ignored by git, and the JWT key pairs in `config/jwt` (the tests have their own, in `config/jwt/test`). Delete `.env.local` and `config/jwt/*.pem` to get new ones (everyone signs in again).
 
-On Linux, files created from inside the container belong to root. Give them back to your user with:
+On GNU/Linux, files created from inside the container belong to root. Give them back to your user with:
 
 ```sh
 ./scripts/fix-permissions.sh
