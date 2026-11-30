@@ -37,16 +37,16 @@ use Symfony\Component\Uid\Uuid;
             order: ['addedAt' => 'DESC', 'id' => 'DESC'],
         ),
         new GetCollection(
-            uriTemplate: '/favourites/albums',
-            name: 'favourites_albums',
-            description: 'The albums the user making the request marked as favourites, newest first.',
+            uriTemplate: '/favorites/albums',
+            name: 'favorites_albums',
+            description: 'The albums the user making the request marked as favorites, newest first.',
         ),
         new Get(),
     ],
     normalizationContext: ['groups' => ['album:read']],
     // The order of the library, as GET /api/tracks (App\Doctrine\TrackOrderExtension): album artists by name, then
     // year (no year last, PostgreSQL's ASC) and title; the id makes ties stable across pages. With ?artist= it comes down
-    // to year and title. The favourites set their own order first (App\Doctrine\FavouritesExtension), so this one
+    // to year and title. The favorites set their own order first (App\Doctrine\FavoritesExtension), so this one
     // steps aside for them.
     order: ['artist.name' => 'ASC', 'year' => 'ASC', 'title' => 'ASC', 'id' => 'ASC'],
 )]
@@ -78,12 +78,12 @@ class Album
     private ?string $coverUrl = null;
 
     /**
-     * Whether the user the request is authenticated as has this album among their favourites. Not stored: filled
-     * when the album is serialized (App\Serializer\FavouriteNormalizer).
+     * Whether the user the request is authenticated as has this album among their favorites. Not stored: filled
+     * when the album is serialized (App\Serializer\FavoriteNormalizer).
      */
-    #[ApiProperty(description: 'Whether this album is one of the favourites of the user making the request (PUT or DELETE /api/albums/{id}/favourite)')]
+    #[ApiProperty(description: 'Whether this album is one of the favorites of the user making the request (PUT or DELETE /api/albums/{id}/favorite)')]
     #[Groups(['album:read'])]
-    private bool $favourite = false;
+    private bool $favorite = false;
 
     /** When a scan first found the album: what GET /api/albums/recently-added orders by. */
     #[ORM\Column]
@@ -183,13 +183,13 @@ class Album
         $this->coverUrl = $coverUrl;
     }
 
-    public function isFavourite(): bool
+    public function isFavorite(): bool
     {
-        return $this->favourite;
+        return $this->favorite;
     }
 
-    public function setFavourite(bool $favourite): void
+    public function setFavorite(bool $favorite): void
     {
-        $this->favourite = $favourite;
+        $this->favorite = $favorite;
     }
 }

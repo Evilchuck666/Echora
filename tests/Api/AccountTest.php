@@ -138,7 +138,7 @@ final class AccountTest extends ApiTestCase
         self::assertResponseHeaderSame('content-type', 'image/jpeg');
         $size = getimagesizefromstring($this->body());
         self::assertIsArray($size);
-        self::assertSame([200, 200, \IMAGETYPE_JPEG], [$size[0], $size[1], $size[2]], 'A centred square, encoded again as JPEG.');
+        self::assertSame([200, 200, \IMAGETYPE_JPEG], [$size[0], $size[1], $size[2]], 'A centered square, encoded again as JPEG.');
         $this->client->request('GET', strtok($url, '?') ?: '');
         self::assertResponseStatusCodeSame(401, 'Without its signature (or a JWT), nothing is served.');
 

@@ -15,7 +15,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'app:library:scan',
-    description: 'Synchronises the database with the FLAC and MP3 files of the music library',
+    description: 'Synchronizes the database with the FLAC and MP3 files of the music library',
 )]
 final readonly class LibraryScanCommand
 {

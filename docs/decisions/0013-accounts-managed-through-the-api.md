@@ -62,13 +62,13 @@ endpoint, and an account was nothing but a username and a password. The owner wa
 
 ## Origin
 
-Asked from the Echora repository by the owner (2026-11-11), modelled on Immich. The plan was validated with the owner,
+Asked from the Echora repository by the owner (2026-11-11), modeled on Immich. The plan was validated with the owner,
 who decided:
 - sign-up with an email and a name;
 - sign-in with the email or the username;
 - a display name besides the username;
 - self-service changes of name, username and email;
-- the Immich behaviour for setup, risk included.
+- the Immich behavior for setup, risk included.
 
 ## Commits
 

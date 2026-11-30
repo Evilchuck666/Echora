@@ -5,7 +5,7 @@
 
 ## Context
 
-Echora knew what each user marked as a favourite and put in playlists, but not what they listened to. Clients
+Echora knew what each user marked as a favorite and put in playlists, but not what they listened to. Clients
 couldn't offer "Recently played" or "Most played", the first things a music app shows, and there was nothing to build
 "resume on another device" on later. The owner chose this as the next step for the API.
 
@@ -38,7 +38,7 @@ couldn't offer "Recently played" or "Most played", the first things a music app 
   a row, counts once.
 - Plays are kept forever, one small row each. Moving or renaming files keeps them (tracks keep their id,
   [0010](0010-tracks-keep-their-identity-when-files-move.md)), and deleting a file deletes them.
-- History is per account, like favourites and playlists: no one else sees it.
+- History is per account, like favorites and playlists: no one else sees it.
 
 ## Origin
 

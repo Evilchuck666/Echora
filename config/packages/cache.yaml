@@ -18,7 +18,7 @@ framework:
         pools:
             # Refresh token bookkeeping: spent tokens (reuse detection) and the successors kept for the grace
             # period (App\Security\RefreshTokenSuccessors). In PostgreSQL (the cache_items table), not in var/cache:
-            # it has to survive restarts and deploys, or a replayed token would no longer be recognised.
+            # it has to survive restarts and deploys, or a replayed token would no longer be recognized.
             cache.refresh_tokens:
                 adapter: cache.adapter.doctrine_dbal
 

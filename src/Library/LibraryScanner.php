@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Finder\Finder;
 
 /**
- * Synchronises the database with the FLAC and MP3 files of the music library folder.
+ * Synchronizes the database with the FLAC and MP3 files of the music library folder.
  *
  * New files are added, files whose size or modification time changed are read again,
  * missing files are removed, and albums and artists left without tracks are deleted.

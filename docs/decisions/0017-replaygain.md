@@ -29,7 +29,7 @@ as the next step for the API.
   - The documentation says so, and that positive gains need the Web Audio API in a browser.
   - The Opus versions keep the loudness of the original, so the same values apply.
 - **Not read:** EBU R128 tags (`R128_TRACK_GAIN`) and computing loudness when there are no tags. Echora reads tags,
-  it doesn't analyse audio.
+  it doesn't analyze audio.
 
 ## Consequences
 

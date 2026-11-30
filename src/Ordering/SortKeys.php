@@ -11,7 +11,7 @@ use Doctrine\DBAL\Connection;
  *
  * Each row has a sort key: a BIGINT, positive (a CHECK says so) and unique in its scope (a unique index), never
  * exposed. Keys leave gaps of STEP, so that placing a row changes its key alone: at the end, the last key plus STEP;
- * at the start, half the first key; elsewhere, the middle of its new neighbours' keys. When two neighbours' keys
+ * at the start, half the first key; elsewhere, the middle of its new neighbors' keys. When two neighbors' keys
  * touch, the scope is renumbered first. Removing a row changes no other key. Positions (indexes from 0) are derived
  * from the order, so they stay consecutive whatever is removed.
  *
@@ -83,7 +83,7 @@ final readonly class SortKeys
 
     /**
      * A key that puts a row at the given index among the other rows of the scope (all of them for a row not inserted
-     * yet), or null when its new neighbours' keys are adjacent.
+     * yet), or null when its new neighbors' keys are adjacent.
      */
     private function between(string $scopeId, ?string $rowId, int $target): ?int
     {
@@ -91,8 +91,8 @@ final readonly class SortKeys
             "SELECT sort_key FROM $this->table WHERE $this->scopeColumn = ? AND id IS DISTINCT FROM ? ORDER BY sort_key LIMIT 2 OFFSET ?",
             [$scopeId, $rowId, max(0, $target - 1)],
         ));
-        // Keys are positive: the first row's previous neighbour is 0.
-        [$previous, $next] = 0 === $target ? [0, $keys[0] ?? null] : [$keys[0] ?? throw new \LogicException('The row has a previous neighbour.'), $keys[1] ?? null];
+        // Keys are positive: the first row's previous neighbor is 0.
+        [$previous, $next] = 0 === $target ? [0, $keys[0] ?? null] : [$keys[0] ?? throw new \LogicException('The row has a previous neighbor.'), $keys[1] ?? null];
         if (null === $next) {
             return $previous + self::STEP;
         }

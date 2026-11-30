@@ -55,7 +55,7 @@ final class HistoryTest extends ApiTestCase
     public function testTracksComeWholeLikeTheTrackList(): void
     {
         $this->play('Opening');
-        $this->client->request('PUT', '/api/tracks/'.$this->trackId('Opening').'/favourite', ['auth_bearer' => $this->token]);
+        $this->client->request('PUT', '/api/tracks/'.$this->trackId('Opening').'/favorite', ['auth_bearer' => $this->token]);
 
         $track = $this->list('/api/me/recent-tracks')[0]['track'];
 
@@ -63,7 +63,7 @@ final class HistoryTest extends ApiTestCase
         self::assertSame('Opening', $track['title']);
         self::assertIsString($track['streamUrl']);
         self::assertStringContainsString('_hash=', $track['streamUrl']);
-        self::assertTrue($track['favourite']);
+        self::assertTrue($track['favorite']);
         self::assertIsArray($track['album']);
         self::assertArrayHasKey('coverUrl', $track['album']);
         self::assertArrayNotHasKey('path', $track);

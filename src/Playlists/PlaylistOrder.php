@@ -14,7 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
  *
  * Creating and moving run in a transaction that first locks the owner's row (SELECT ... FOR NO KEY UPDATE): two
  * devices of the same user wait for each other instead of reading the same keys and writing clashing ones. NO KEY
- * UPDATE, not UPDATE, so that rows that merely point to the user (favourites, refresh tokens) can still be inserted
+ * UPDATE, not UPDATE, so that rows that merely point to the user (favorites, refresh tokens) can still be inserted
  * meanwhile. Moving a playlist doesn't change its updatedAt.
  */
 final readonly class PlaylistOrder

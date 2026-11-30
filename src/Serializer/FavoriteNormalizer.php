@@ -5,22 +5,22 @@ namespace App\Serializer;
 use App\Entity\Album;
 use App\Entity\Artist;
 use App\Entity\Track;
-use App\Favourites\CurrentFavourites;
+use App\Favorites\CurrentFavorites;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 /**
- * Fills Track::$favourite, Album::$favourite and Artist::$favourite for the user making the request, right before
+ * Fills Track::$favorite, Album::$favorite and Artist::$favorite for the user making the request, right before
  * they are serialized, in lists, single items and search results alike.
  */
-final class FavouriteNormalizer implements NormalizerInterface, NormalizerAwareInterface
+final class FavoriteNormalizer implements NormalizerInterface, NormalizerAwareInterface
 {
     use NormalizerAwareTrait;
 
-    private const string ALREADY_CALLED = 'favourite_normalizer_already_called_for_';
+    private const string ALREADY_CALLED = 'favorite_normalizer_already_called_for_';
 
-    public function __construct(private readonly CurrentFavourites $favourites)
+    public function __construct(private readonly CurrentFavorites $favorites)
     {
     }
 
@@ -30,7 +30,7 @@ final class FavouriteNormalizer implements NormalizerInterface, NormalizerAwareI
     public function normalize(mixed $data, ?string $format = null, array $context = []): \ArrayObject|array|string|int|float|bool|null
     {
         \assert($data instanceof Track || $data instanceof Album || $data instanceof Artist);
-        $data->setFavourite($this->favourites->contains($data));
+        $data->setFavorite($this->favorites->contains($data));
         $context[self::ALREADY_CALLED.$data::class] = true;
 
         return $this->normalizer->normalize($data, $format, $context);

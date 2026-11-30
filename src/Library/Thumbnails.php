@@ -95,7 +95,7 @@ final readonly class Thumbnails
             throw new UnreadableImage(\sprintf('"%s" cannot be decoded.', $source));
         }
 
-        // The largest centred square, scaled down to SIZE.
+        // The largest centered square, scaled down to SIZE.
         [$width, $height] = [imagesx($image), imagesy($image)];
         $side = min($width, $height);
         $target = min(self::SIZE, $side);

@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Favourites;
+namespace App\Favorites;
 
 use App\Entity\Album;
 use App\Entity\Artist;
 use App\Entity\Track;
 
 /**
- * What can be a favourite: the value is the Favourite field that points to it, and the path segment of its API
- * collection (/api/tracks, /api/favourites/tracks...).
+ * What can be a favorite: the value is the Favorite field that points to it, and the path segment of its API
+ * collection (/api/tracks, /api/favorites/tracks...).
  */
-enum FavouriteKind: string
+enum FavoriteKind: string
 {
     case Track = 'track';
     case Album = 'album';

@@ -102,9 +102,9 @@ Likewise, every album (also when embedded in a track) includes a `coverUrl`, and
 | `POST /api/transcodes` | Converts the next tracks of a queue to Opus in the background (202 at once; see below) |
 | `GET /api/albums/{id}/cover` | The cover image. Use the album's `coverUrl` |
 | `GET /api/artists/{id}/cover` | A thumbnail of the artist's image (JPEG, up to 300×300). Use the artist's `coverUrl` |
-| `PUT /api/{tracks,albums,artists}/{id}/favourite` | Adds the item to your favorites (204; adding it twice is fine) |
-| `DELETE /api/{tracks,albums,artists}/{id}/favourite` | Removes it from your favorites (204; also when it wasn't one) |
-| `GET /api/favourites/{tracks,albums,artists}` | Your favorites of that kind, newest first |
+| `PUT /api/{tracks,albums,artists}/{id}/favorite` | Adds the item to your favorites (204; adding it twice is fine) |
+| `DELETE /api/{tracks,albums,artists}/{id}/favorite` | Removes it from your favorites (204; also when it wasn't one) |
+| `GET /api/favorites/{tracks,albums,artists}` | Your favorites of that kind, newest first |
 | `GET /api/{tracks,albums,artists,playlists}/{id}/download?format=...` | What to download to play it offline: each track's signed URL, format, size and where to save it (see below) |
 | `GET /api/tracks/{id}/file[/opus]` | A track's file to download (an attachment), with HTTP Range support. Use the `url` of a download manifest |
 | `POST /api/tracks/{id}/plays` | Records that you listened to a track (204; optional `{"playedAt": "..."}`) |
@@ -123,7 +123,7 @@ Responses are JSON-LD by default; send `Accept: application/json` for plain JSON
 
 ### Favorites
 
-Each account keeps its own favorite tracks, albums and artists; no one else sees them. Every track, album and artist the API returns, in lists, single items and search results alike, says whether it is one of yours (`"favourite": true`), so a client can show it without asking again. A favorite goes away with its item (a track whose file was deleted, an album left without tracks); moving or renaming files keeps them, as tracks are recognized by their audio.
+Each account keeps its own favorite tracks, albums and artists; no one else sees them. Every track, album and artist the API returns, in lists, single items and search results alike, says whether it is one of yours (`"favorite": true`), so a client can show it without asking again. A favorite goes away with its item (a track whose file was deleted, an album left without tracks); moving or renaming files keeps them, as tracks are recognized by their audio.
 
 ### Converting ahead of time
 

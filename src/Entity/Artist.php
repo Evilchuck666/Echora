@@ -24,9 +24,9 @@ use Symfony\Component\Uid\Uuid;
             'name' => new QueryParameter(filter: new PartialSearchFilter(), property: 'name', description: 'Part of the artist name, case-insensitive'),
         ]),
         new GetCollection(
-            uriTemplate: '/favourites/artists',
-            name: 'favourites_artists',
-            description: 'The artists the user making the request marked as favourites, newest first.',
+            uriTemplate: '/favorites/artists',
+            name: 'favorites_artists',
+            description: 'The artists the user making the request marked as favorites, newest first.',
         ),
         new Get(),
     ],
@@ -61,12 +61,12 @@ class Artist
     private ?string $coverUrl = null;
 
     /**
-     * Whether the user the request is authenticated as has this artist among their favourites. Not stored: filled
-     * when the artist is serialized (App\Serializer\FavouriteNormalizer).
+     * Whether the user the request is authenticated as has this artist among their favorites. Not stored: filled
+     * when the artist is serialized (App\Serializer\FavoriteNormalizer).
      */
-    #[ApiProperty(description: 'Whether this artist is one of the favourites of the user making the request (PUT or DELETE /api/artists/{id}/favourite)')]
+    #[ApiProperty(description: 'Whether this artist is one of the favorites of the user making the request (PUT or DELETE /api/artists/{id}/favorite)')]
     #[Groups(['artist:read'])]
-    private bool $favourite = false;
+    private bool $favorite = false;
 
     public function __construct(
         #[ORM\Column(length: 255, unique: true)]
@@ -132,13 +132,13 @@ class Artist
         $this->coverUrl = $coverUrl;
     }
 
-    public function isFavourite(): bool
+    public function isFavorite(): bool
     {
-        return $this->favourite;
+        return $this->favorite;
     }
 
-    public function setFavourite(bool $favourite): void
+    public function setFavorite(bool $favorite): void
     {
-        $this->favourite = $favourite;
+        $this->favorite = $favorite;
     }
 }

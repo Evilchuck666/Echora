@@ -12,7 +12,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 #[AsCommand(
     name: 'app:database:backup',
-    description: 'Backs the database up (accounts, playlists, favourites, history) and deletes the backups older than a few days',
+    description: 'Backs the database up (accounts, playlists, favorites, history) and deletes the backups older than a few days',
 )]
 final readonly class DatabaseBackupCommand
 {

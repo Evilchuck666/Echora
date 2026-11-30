@@ -16,9 +16,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * Favourite tracks, albums and artists of each user (docs/decisions/0009).
+ * Favorite tracks, albums and artists of each user (docs/decisions/0009).
  */
-final class FavouritesTest extends ApiTestCase
+final class FavoritesTest extends ApiTestCase
 {
     use CreatesUsers;
 
@@ -51,38 +51,38 @@ final class FavouritesTest extends ApiTestCase
      * @param array<string, string> $criteria
      */
     #[DataProvider('kinds')]
-    public function testAFavouriteIsAddedListedAndRemoved(string $class, array $criteria, string $plural): void
+    public function testAFavoriteIsAddedListedAndRemoved(string $class, array $criteria, string $plural): void
     {
         $iri = (string) $this->findIriBy($class, $criteria);
 
-        $this->client->request('PUT', $iri.'/favourite');
+        $this->client->request('PUT', $iri.'/favorite');
         self::assertResponseStatusCodeSame(204);
 
-        $favourites = $this->client->request('GET', '/api/favourites/'.$plural)->toArray();
-        self::assertSame(1, $favourites['totalItems']);
-        self::assertIsArray($favourites['member']);
-        self::assertIsArray($favourites['member'][0]);
-        self::assertSame($iri, $favourites['member'][0]['@id']);
-        self::assertTrue($favourites['member'][0]['favourite']);
+        $favorites = $this->client->request('GET', '/api/favorites/'.$plural)->toArray();
+        self::assertSame(1, $favorites['totalItems']);
+        self::assertIsArray($favorites['member']);
+        self::assertIsArray($favorites['member'][0]);
+        self::assertSame($iri, $favorites['member'][0]['@id']);
+        self::assertTrue($favorites['member'][0]['favorite']);
         $this->client->request('GET', $iri);
-        self::assertJsonContains(['favourite' => true]);
+        self::assertJsonContains(['favorite' => true]);
 
-        $this->client->request('DELETE', $iri.'/favourite');
+        $this->client->request('DELETE', $iri.'/favorite');
         self::assertResponseStatusCodeSame(204);
 
-        $this->client->request('GET', '/api/favourites/'.$plural);
+        $this->client->request('GET', '/api/favorites/'.$plural);
         self::assertJsonContains(['totalItems' => 0]);
         $this->client->request('GET', $iri);
-        self::assertJsonContains(['favourite' => false]);
+        self::assertJsonContains(['favorite' => false]);
     }
 
-    public function testFavouriteAlbumsStayInTheOrderTheyWereMarkedNotInTheOrderOfTheLibrary(): void
+    public function testFavoriteAlbumsStayInTheOrderTheyWereMarkedNotInTheOrderOfTheLibrary(): void
     {
         foreach (['First Album', 'Second Album', 'Compilation'] as $title) {
-            $this->client->request('PUT', $this->findIriBy(Album::class, ['title' => $title]).'/favourite');
+            $this->client->request('PUT', $this->findIriBy(Album::class, ['title' => $title]).'/favorite');
         }
 
-        $albums = $this->client->request('GET', '/api/favourites/albums')->toArray()['member'];
+        $albums = $this->client->request('GET', '/api/favorites/albums')->toArray()['member'];
         self::assertIsArray($albums);
 
         // Newest first: neither the library's order (First, Second, Compilation) nor by year (First, Compilation, Second).
@@ -96,112 +96,112 @@ final class FavouritesTest extends ApiTestCase
     {
         $iri = (string) $this->findIriBy(Track::class, ['title' => 'Opening']);
 
-        $this->client->request('PUT', $iri.'/favourite');
-        $this->client->request('PUT', $iri.'/favourite');
+        $this->client->request('PUT', $iri.'/favorite');
+        $this->client->request('PUT', $iri.'/favorite');
         self::assertResponseStatusCodeSame(204);
-        $this->client->request('GET', '/api/favourites/tracks');
+        $this->client->request('GET', '/api/favorites/tracks');
         self::assertJsonContains(['totalItems' => 1]);
 
-        $this->client->request('DELETE', $iri.'/favourite');
-        $this->client->request('DELETE', $iri.'/favourite');
+        $this->client->request('DELETE', $iri.'/favorite');
+        $this->client->request('DELETE', $iri.'/favorite');
         self::assertResponseStatusCodeSame(204);
     }
 
-    public function testListsSayWhichItemsAreFavourites(): void
+    public function testListsSayWhichItemsAreFavorites(): void
     {
-        $this->client->request('PUT', $this->findIriBy(Track::class, ['title' => 'Second Song']).'/favourite');
+        $this->client->request('PUT', $this->findIriBy(Track::class, ['title' => 'Second Song']).'/favorite');
 
         $tracks = $this->client->request('GET', '/api/tracks')->toArray()['member'];
         self::assertIsArray($tracks);
-        $favourites = array_column($tracks, 'favourite', 'title');
+        $favorites = array_column($tracks, 'favorite', 'title');
 
-        self::assertTrue($favourites['Second Song']);
-        self::assertFalse($favourites['Opening']);
+        self::assertTrue($favorites['Second Song']);
+        self::assertFalse($favorites['Opening']);
     }
 
-    public function testSearchResultsSayWhichItemsAreFavourites(): void
+    public function testSearchResultsSayWhichItemsAreFavorites(): void
     {
-        $this->client->request('PUT', $this->findIriBy(Album::class, ['title' => 'First Album']).'/favourite');
+        $this->client->request('PUT', $this->findIriBy(Album::class, ['title' => 'First Album']).'/favorite');
 
         $this->client->request('GET', '/api/search?q=album');
 
-        self::assertJsonContains(['albums' => [['title' => 'First Album', 'favourite' => true]]]);
+        self::assertJsonContains(['albums' => [['title' => 'First Album', 'favorite' => true]]]);
     }
 
-    public function testTheNewestFavouritesComeFirst(): void
+    public function testTheNewestFavoritesComeFirst(): void
     {
         foreach (['Opening', 'MP3 Song', 'Second Song'] as $title) {
-            $this->client->request('PUT', $this->findIriBy(Track::class, ['title' => $title]).'/favourite');
+            $this->client->request('PUT', $this->findIriBy(Track::class, ['title' => $title]).'/favorite');
         }
 
-        $tracks = $this->client->request('GET', '/api/favourites/tracks')->toArray()['member'];
+        $tracks = $this->client->request('GET', '/api/favorites/tracks')->toArray()['member'];
         self::assertIsArray($tracks);
 
         self::assertSame(['Second Song', 'MP3 Song', 'Opening'], array_column($tracks, 'title'));
     }
 
-    public function testEachUserHasTheirOwnFavourites(): void
+    public function testEachUserHasTheirOwnFavorites(): void
     {
         $iri = (string) $this->findIriBy(Track::class, ['title' => 'Opening']);
-        $this->client->request('PUT', $iri.'/favourite');
+        $this->client->request('PUT', $iri.'/favorite');
         $other = ['auth_bearer' => self::tokenFor(self::createUser('someone-else'))];
 
-        $this->client->request('GET', '/api/favourites/tracks', $other);
+        $this->client->request('GET', '/api/favorites/tracks', $other);
         self::assertJsonContains(['totalItems' => 0]);
         $this->client->request('GET', $iri, $other);
-        self::assertJsonContains(['favourite' => false]);
+        self::assertJsonContains(['favorite' => false]);
 
         // Removing it for the other user leaves it for the first one.
-        $this->client->request('DELETE', $iri.'/favourite', $other);
-        $this->client->request('GET', '/api/favourites/tracks');
+        $this->client->request('DELETE', $iri.'/favorite', $other);
+        $this->client->request('GET', '/api/favorites/tracks');
         self::assertJsonContains(['totalItems' => 1]);
     }
 
     public function testAnUnknownItemIsNotFound(): void
     {
-        $this->client->request('PUT', '/api/tracks/'.Uuid::v7()->toRfc4122().'/favourite');
+        $this->client->request('PUT', '/api/tracks/'.Uuid::v7()->toRfc4122().'/favorite');
 
         self::assertResponseStatusCodeSame(404);
     }
 
-    public function testFavouritesNeedAJwt(): void
+    public function testFavoritesNeedAJwt(): void
     {
         $iri = (string) $this->findIriBy(Track::class, ['title' => 'Opening']);
 
-        $this->client->request('PUT', $iri.'/favourite', ['auth_bearer' => '']);
+        $this->client->request('PUT', $iri.'/favorite', ['auth_bearer' => '']);
         self::assertResponseStatusCodeSame(401);
-        $this->client->request('GET', '/api/favourites/tracks', ['auth_bearer' => '']);
+        $this->client->request('GET', '/api/favorites/tracks', ['auth_bearer' => '']);
         self::assertResponseStatusCodeSame(401);
     }
 
-    public function testAFavouriteGoesWithItsTrackWhenAScanRemovesIt(): void
+    public function testAFavoriteGoesWithItsTrackWhenAScanRemovesIt(): void
     {
         $iri = (string) $this->findIriBy(Track::class, ['title' => 'Opening']);
-        $this->client->request('PUT', $iri.'/favourite');
+        $this->client->request('PUT', $iri.'/favorite');
 
         // As the scanner does when the file is gone.
         self::getContainer()->get(TrackRepository::class)->deleteByPaths(['Test Artist/2020 - First Album/01 - Opening.flac']);
 
-        $this->client->request('GET', '/api/favourites/tracks');
+        $this->client->request('GET', '/api/favorites/tracks');
         self::assertJsonContains(['totalItems' => 0]);
     }
 
     /**
      * @return iterable<string, array{bool, bool}>
      */
-    public static function invalidFavourites(): iterable
+    public static function invalidFavorites(): iterable
     {
         yield 'of nothing' => [false, false];
         yield 'of two things' => [true, true];
     }
 
-    #[DataProvider('invalidFavourites')]
-    public function testTheDatabaseRefusesAFavouriteOfNothingOrOfTwoThings(bool $withTrack, bool $withAlbum): void
+    #[DataProvider('invalidFavorites')]
+    public function testTheDatabaseRefusesAFavoriteOfNothingOrOfTwoThings(bool $withTrack, bool $withAlbum): void
     {
         $connection = self::getContainer()->get(Connection::class);
 
         try {
-            $connection->insert('favourite', [
+            $connection->insert('favorite', [
                 'id' => Uuid::v7()->toRfc4122(),
                 'user_id' => $this->listener->getId()->toRfc4122(),
                 'track_id' => $withTrack ? $connection->fetchOne('SELECT id FROM track LIMIT 1') : null,

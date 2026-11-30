@@ -8,7 +8,7 @@ use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
 /**
- * Backups of the database (docs/decisions/0018): the accounts, playlists, favourites and history, which no scan can
+ * Backups of the database (docs/decisions/0018): the accounts, playlists, favorites and history, which no scan can
  * bring back. pg_dump in its custom format (compressed, restored with pg_restore), into the backups folder (the
  * backups volume, or BACKUP_DIR, in production), one file per backup.
  *

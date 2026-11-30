@@ -11,7 +11,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 /**
- * DELETE /api/users/{id}: deletes the account, its playlists, favourites, picture and sessions. An administrator never
+ * DELETE /api/users/{id}: deletes the account, its playlists, favorites, picture and sessions. An administrator never
  * deletes their own account.
  *
  * @implements ProcessorInterface<User, null>

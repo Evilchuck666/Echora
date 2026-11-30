@@ -132,7 +132,7 @@ final class RefreshTokenGraceTest extends ApiTestCase
         self::assertStringNotContainsString($first, $stored);
     }
 
-    public function testReuseIsStillRecognisedWhenTheApplicationCacheIsCleared(): void
+    public function testReuseIsStillRecognizedWhenTheApplicationCacheIsCleared(): void
     {
         $first = $this->signIn();
         $second = $this->refresh($first);

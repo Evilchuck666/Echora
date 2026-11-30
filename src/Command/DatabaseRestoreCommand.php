@@ -41,7 +41,7 @@ final readonly class DatabaseRestoreCommand
 
         $file = str_contains($backup, '/') ? $backup : $this->backups->directory().'/'.$backup;
         $io->warning([
-            \sprintf('Everything in the database will be replaced by %s: accounts, playlists, favourites, history and library made since are lost.', basename($file)),
+            \sprintf('Everything in the database will be replaced by %s: accounts, playlists, favorites, history and library made since are lost.', basename($file)),
             'Make a backup first (app:database:backup) if unsure. Scan the library afterwards to bring the tracks up to date.',
         ]);
         if (!$input->isInteractive() || !$io->confirm('Restore it?', false)) {

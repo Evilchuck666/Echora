@@ -5,7 +5,7 @@
 
 ## Context
 
-The database had come to hold what no scan can bring back: accounts, playlists, favourites and listening history.
+The database had come to hold what no scan can bring back: accounts, playlists, favorites and listening history.
 Nothing backed it up, so losing the database volume lost all of it. The owner chose this as the next step for the
 API.
 

@@ -99,7 +99,7 @@ final class TagReader
     }
 
     /**
-     * Identifies the audio of a file regardless of its tags and name, to recognise a file that was moved or
+     * Identifies the audio of a file regardless of its tags and name, to recognize a file that was moved or
      * renamed (LibraryScanner). Changing the tags leaves it unchanged; converting or replacing the audio
      * (another encoding, another master) changes it.
      *
@@ -182,7 +182,7 @@ final class TagReader
     }
 
     /**
-     * Unsynchronised lyrics: FLAC "LYRICS" / "UNSYNCEDLYRICS", MP3 "USLT". Line breaks normalised to \n.
+     * Unsynchronized lyrics: FLAC "LYRICS" / "UNSYNCEDLYRICS", MP3 "USLT". Line breaks normalized to \n.
      */
     private function lyrics(?string $lyrics): ?string
     {

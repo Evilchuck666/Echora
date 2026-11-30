@@ -1,4 +1,4 @@
-# 0009. Favourites and playlists, per user
+# 0009. Favorites and playlists, per user
 
 - **Date:** 2026-11-10
 - **Status:** Accepted
@@ -10,19 +10,19 @@ was decided. The web client reserved the left side of the screen for this naviga
 
 ## Decision
 
-The owner's choices: favourites of tracks, albums and artists; duplicates allowed in playlists; in the web client,
+The owner's choices: favorites of tracks, albums and artists; duplicates allowed in playlists; in the web client,
 "Add to playlist" in a dialog and, on phones, the navigation in a drawer opened from the header.
 
-**Favourites**
+**Favorites**
 
-- `Favourite`: user, date, and exactly one of track, album or artist; one per user and item. Deleted with its user or
+- `Favorite`: user, date, and exactly one of track, album or artist; one per user and item. Deleted with its user or
   its item (`ON DELETE CASCADE`), e.g. when a scan removes a track, or an album left without tracks.
-- `PUT` and `DELETE /api/tracks/{id}/favourite`, `/api/albums/{id}/favourite` and `/api/artists/{id}/favourite`:
+- `PUT` and `DELETE /api/tracks/{id}/favorite`, `/api/albums/{id}/favorite` and `/api/artists/{id}/favorite`:
   idempotent, 204 either way.
-- `GET /api/favourites/tracks`, `/api/favourites/albums` and `/api/favourites/artists`: the user's favourites of
+- `GET /api/favorites/tracks`, `/api/favorites/albums` and `/api/favorites/artists`: the user's favorites of
   each kind, newest first, paginated, as the usual tracks, albums and artists (signed URLs included).
-- A `favourite` boolean on every track, album and artist the API returns (lists, single items, search results), for
-  the current user. The user's favourite ids of a kind are read once per request, not once per item.
+- A `favorite` boolean on every track, album and artist the API returns (lists, single items, search results), for
+  the current user. The user's favorite ids of a kind are read once per request, not once per item.
 
 **Playlists**
 
@@ -36,7 +36,7 @@ The owner's choices: favourites of tracks, albums and artists; duplicates allowe
 - Only the owner sees or changes a playlist; anyone else gets a 404, not a 403, so its existence doesn't leak. At
   most 10 000 tracks per playlist.
 
-Everything else that is per user follows the same rule: one account never sees another's favourites or playlists.
+Everything else that is per user follows the same rule: one account never sees another's favorites or playlists.
 
 **Playlists: decided while building them**
 
@@ -45,7 +45,7 @@ These were left to the implementation, or set by the owner when playlists were a
 - Positions:
   - Each item stores a sort key that is never exposed: a BIGINT, unique and positive in its playlist, with gaps
     between keys.
-  - Appending takes the last key plus a step. Moving takes the middle of the new neighbours' keys, and renumbers the
+  - Appending takes the last key plus a step. Moving takes the middle of the new neighbors' keys, and renumbers the
     playlist above its highest key when they touch. Removing changes no other key.
   - The exposed `position` is the index in that order, from 0, computed when items are read. It stays consecutive
     whatever is removed, including by a scan deleting tracks, with nothing to renumber.
@@ -89,17 +89,17 @@ sidebar.
 - Creating and moving lock the owner's row first, in a transaction, so two devices reordering at once wait for each
   other.
   - The lock is `SELECT ... FOR NO KEY UPDATE`, not `FOR UPDATE`, so that inserting rows that point to the user
-    (favourites, refresh tokens) isn't blocked meanwhile.
+    (favorites, refresh tokens) isn't blocked meanwhile.
 - The migration kept the order playlists had until then: last changed first, then by id, for each user.
 - As with items, positions are indexes in the order the API has when a request arrives, so clients send moves one at
   a time.
 
 ## Consequences
 
-- Favourites and playlists point to tracks by id, which survives files being moved or renamed
+- Favorites and playlists point to tracks by id, which survives files being moved or renamed
   ([0010](0010-tracks-keep-their-identity-when-files-move.md)). A file whose audio changed is a new track, and drops
   out of them.
-- Every track, album and artist response depends on who asks (`favourite`): responses must not be shared between
+- Every track, album and artist response depends on who asks (`favorite`): responses must not be shared between
   users by a cache.
 - Positions are indexes in the order the API has when a request arrives. A client that sends several changes to a
   playlist without waiting for each answer can have them applied in another order (a removal overtaking a move makes

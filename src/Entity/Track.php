@@ -33,9 +33,9 @@ use Symfony\Component\Uid\Uuid;
         ]),
         // Lyrics only come with a single track, to keep lists light.
         new GetCollection(
-            uriTemplate: '/favourites/tracks',
-            name: 'favourites_tracks',
-            description: 'The tracks the user making the request marked as favourites, newest first.',
+            uriTemplate: '/favorites/tracks',
+            name: 'favorites_tracks',
+            description: 'The tracks the user making the request marked as favorites, newest first.',
         ),
         new Get(normalizationContext: ['groups' => ['track:read', 'track:item']]),
     ],
@@ -80,7 +80,7 @@ class Track
     #[Groups(['track:read'])]
     private ?string $genre;
 
-    /** Unsynchronised lyrics from the tags, lines separated by \n. */
+    /** Unsynchronized lyrics from the tags, lines separated by \n. */
     #[ORM\Column(type: 'text', nullable: true)]
     #[Groups(['track:item'])]
     private ?string $lyrics;
@@ -144,12 +144,12 @@ class Track
     private ?string $opusStreamUrl = null;
 
     /**
-     * Whether the user the request is authenticated as has this track among their favourites. Not stored: filled
-     * when the track is serialized (App\Serializer\FavouriteNormalizer).
+     * Whether the user the request is authenticated as has this track among their favorites. Not stored: filled
+     * when the track is serialized (App\Serializer\FavoriteNormalizer).
      */
-    #[ApiProperty(description: 'Whether this track is one of the favourites of the user making the request (PUT or DELETE /api/tracks/{id}/favourite)')]
+    #[ApiProperty(description: 'Whether this track is one of the favorites of the user making the request (PUT or DELETE /api/tracks/{id}/favorite)')]
     #[Groups(['track:read'])]
-    private bool $favourite = false;
+    private bool $favorite = false;
 
     /**
      * @param string $path Path of the audio file, relative to the music library folder. Never exposed.
@@ -339,13 +339,13 @@ class Track
         $this->opusStreamUrl = $opusStreamUrl;
     }
 
-    public function isFavourite(): bool
+    public function isFavorite(): bool
     {
-        return $this->favourite;
+        return $this->favorite;
     }
 
-    public function setFavourite(bool $favourite): void
+    public function setFavorite(bool $favorite): void
     {
-        $this->favourite = $favourite;
+        $this->favorite = $favorite;
     }
 }

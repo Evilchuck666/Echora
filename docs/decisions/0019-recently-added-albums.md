@@ -15,7 +15,7 @@ Albums didn't record when they entered the library.
   albums (`album:read`).
 - **`GET /api/albums/recently-added`** lists the albums the latest first (`addedAt`, then the id, which is a UUIDv7
   and so follows the order the scan made them in), 30 per page, like any album list.
-  - A path of its own, as `/api/favourites/albums`, declared before `GET /api/albums/{id}` so it isn't taken for an
+  - A path of its own, as `/api/favorites/albums`, declared before `GET /api/albums/{id}` so it isn't taken for an
     album's id. It is an operation of the album resource with its own `order`, so nothing else changes in the other
     lists.
 - **The date of the albums already there comes from their id.** Album ids are UUIDv7, whose first 48 bits are the

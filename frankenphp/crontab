@@ -2,7 +2,7 @@
 # Times are UTC. Copied into the image: rebuild it after a change (docker compose up --build --wait).
 # Syntax: https://github.com/aptible/supercronic#crontab-format
 
-# Every night at 02:30: back the database up (accounts, playlists, favourites, history) and delete the backups older
+# Every night at 02:30: back the database up (accounts, playlists, favorites, history) and delete the backups older
 # than BACKUP_KEEP_DAYS (14 by default). Restore one with app:database:restore.
 30 2 * * * php /app/bin/console app:database:backup --no-interaction
 

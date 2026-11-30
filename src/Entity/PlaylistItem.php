@@ -41,7 +41,7 @@ use Symfony\Component\Uid\Uuid;
                     '404' => new Response('The playlist does not exist, or is someone else\'s'),
                 ],
                 summary: 'The items of a playlist, in its order',
-                description: 'Each item has its own id (a track added twice is two items), its position (index from 0 in the playlist), the date it was added, and its whole track as GET /api/tracks returns it (signed streamUrl and opusStreamUrl, favourite, album with its coverUrl). Paginated, 30 per page.',
+                description: 'Each item has its own id (a track added twice is two items), its position (index from 0 in the playlist), the date it was added, and its whole track as GET /api/tracks returns it (signed streamUrl and opusStreamUrl, favorite, album with its coverUrl). Paginated, 30 per page.',
             ),
             provider: PlaylistItemsProvider::class,
         ),

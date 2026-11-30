@@ -25,7 +25,7 @@ a new pair.
 - The successor is a live credential, so it is stored encrypted (sodium) with a key derived from the token it
   replaced and the app secret (`RefreshTokenSuccessors`): reading it needs the old token, which only its holder has.
 - It is kept in a persistent cache pool, `cache.refresh_tokens`, in PostgreSQL (the `cache_items` table), not in
-  `var/cache`: a deploy clears the application cache, and reuse must still be recognised after one.
+  `var/cache`: a deploy clears the application cache, and reuse must still be recognized after one.
 
 This is what Auth0 (reuse interval) and Okta (grace period) do. Five minutes, configurable, was the owner's choice
 among the windows compared: long enough for a reload or a network hiccup; a much longer one (say 30 days) would

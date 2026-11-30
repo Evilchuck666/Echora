@@ -36,7 +36,7 @@ final class PlaylistConcurrencyTest extends KernelTestCase
 
     protected function tearDown(): void
     {
-        $this->connection->executeStatement('TRUNCATE playlist_item, playlist, favourite, track, album, artist, app_user CASCADE');
+        $this->connection->executeStatement('TRUNCATE playlist_item, playlist, favorite, track, album, artist, app_user CASCADE');
         parent::tearDown();
     }
 

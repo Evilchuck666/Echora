@@ -26,7 +26,7 @@ the library) living in the client.
     pages;
   - albums without a year last within their artist, where PostgreSQL's `ASC` puts them.
 - Here API Platform's `order` attribute is enough (`artist.name` is one relation away). With `?artist=` it comes down
-  to year and title, as before. The favourite albums keep their own order (newest first, `FavouritesExtension`, which
+  to year and title, as before. The favorite albums keep their own order (newest first, `FavoritesExtension`, which
   orders before the default order applies), and so does the search.
 
 ## Consequences

@@ -1,0 +1,23 @@
+meta {
+  name: List favorite tracks
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/favorites/tracks
+  body: none
+  auth: inherit
+}
+
+params:query {
+  ~page: 1
+}
+
+tests {
+  test("lists the favorite tracks, newest first", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.member).to.be.an("array");
+    res.body.member.forEach((item) => expect(item.favorite).to.equal(true));
+  });
+}

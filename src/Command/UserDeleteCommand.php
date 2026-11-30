@@ -34,7 +34,7 @@ final readonly class UserDeleteCommand
             return Command::SUCCESS;
         }
 
-        // With its playlists, favourites, picture and sessions.
+        // With its playlists, favorites, picture and sessions.
         $this->accounts->delete($user);
 
         $io->success(\sprintf('Account "%s" deleted.', $username));

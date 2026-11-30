@@ -31,7 +31,7 @@ final readonly class UserAvatarsOpenApiFactory implements OpenApiFactoryInterfac
         $openApi = ($this->decorated)($context);
         $maxMegabytes = UserAvatarController::MAX_BYTES / 1024 / 1024;
         $upload = new RequestBody(
-            "The picture: JPEG, PNG or WebP, up to $maxMegabytes MB, in a multipart/form-data field named \"file\". It is cropped to a centred square of up to 300×300 and encoded again as JPEG (without its metadata).",
+            "The picture: JPEG, PNG or WebP, up to $maxMegabytes MB, in a multipart/form-data field named \"file\". It is cropped to a centered square of up to 300×300 and encoded again as JPEG (without its metadata).",
             new \ArrayObject(['multipart/form-data' => ['schema' => [
                 'type' => 'object',
                 'required' => ['file'],

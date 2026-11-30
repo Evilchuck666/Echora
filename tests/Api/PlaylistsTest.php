@@ -249,7 +249,7 @@ final class PlaylistsTest extends ApiTestCase
     {
         $iri = $this->createPlaylist();
         $this->addTracks($iri, [$this->trackId('Opening')]);
-        $this->client->request('PUT', '/api/tracks/'.$this->trackId('Opening').'/favourite', ['auth_bearer' => $this->token]);
+        $this->client->request('PUT', '/api/tracks/'.$this->trackId('Opening').'/favorite', ['auth_bearer' => $this->token]);
 
         $item = $this->items($iri)[0];
 
@@ -261,7 +261,7 @@ final class PlaylistsTest extends ApiTestCase
         self::assertSame('Opening', $track['title']);
         self::assertStringContainsString('_hash=', self::str($track['streamUrl']));
         self::assertStringContainsString('/stream/opus?', self::str($track['opusStreamUrl']));
-        self::assertTrue($track['favourite']);
+        self::assertTrue($track['favorite']);
         self::assertStringContainsString('/cover?', self::str(self::arr($track['album'])['coverUrl']));
         self::assertArrayNotHasKey('path', $track);
         self::assertArrayNotHasKey('sortKey', $item);

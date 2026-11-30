@@ -6,8 +6,8 @@
 ## Context
 
 The scan identified a track by its file's path. Moving or renaming a file (or a whole folder) made it delete the
-track and create a new one, with a new id: anything pointing to the track by id, as favourites and playlists were
-about to ([0009](0009-favourites-and-playlists.md)), would lose it.
+track and create a new one, with a new id: anything pointing to the track by id, as favorites and playlists were
+about to ([0009](0009-favorites-and-playlists.md)), would lose it.
 
 ## Decision
 
@@ -31,7 +31,7 @@ tags (`ScanReport::$moved`). Otherwise the file is a new track.
 
 ## Origin
 
-Designed in this repository by the owner, ahead of favourites and playlists. Recorded afterwards from the Echora
+Designed in this repository by the owner, ahead of favorites and playlists. Recorded afterwards from the Echora
 Web repository, from the commit and its documentation.
 
 ## Commits

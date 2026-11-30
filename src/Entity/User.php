@@ -111,7 +111,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             uriTemplate: '/users/{id}',
             openapi: new Operation(
                 responses: ['409' => new Response('An administrator cannot delete their own account')],
-                summary: 'Deletes an account, with its playlists, favourites and picture (administrators only)',
+                summary: 'Deletes an account, with its playlists, favorites and picture (administrators only)',
                 description: 'Its sessions end at once.',
             ),
             security: "is_granted('ROLE_ADMIN')",

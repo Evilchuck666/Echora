@@ -105,7 +105,7 @@ final readonly class UserAccounts
     }
 
     /**
-     * Deletes the account with its playlists and favourites (ON DELETE CASCADE), its picture and its sessions.
+     * Deletes the account with its playlists and favorites (ON DELETE CASCADE), its picture and its sessions.
      *
      * @param User|null $deletedBy The administrator deleting it (null from the console): never themselves
      *
