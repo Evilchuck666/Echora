@@ -37,7 +37,8 @@ use Symfony\Component\Uid\Uuid;
                 responses: ['404' => new Response('The library was never scanned')],
                 summary: 'The latest library scan: queued, running, or its report (administrators only)',
                 description: 'Ask again while `status` is `queued` or `running`. While running, `phase` (listing, files, covers, artist_images, in this order), `phaseDone` and `phaseTotal` tell how far it got, updated every second at most. '
-                    .'Once `finished`, the counts say what changed; `failures` lists the files that could not be read.',
+                    .'Once `finished`, the counts say what changed; `failures` lists the files that could not be read. '
+                    .'A scan whose process stopped halfway (the server or its worker stopped, or ran out of memory) is shown `failed`, with an `error`.',
             ),
             security: "is_granted('ROLE_ADMIN')",
             provider: LatestLibraryScanProvider::class,

@@ -74,14 +74,18 @@ final class LibraryScanner
             ->files()
             ->in($root)
             ->name('/\.(flac|mp3)$/i')
-            ->ignoreUnreadableDirs()
-            ->sortByName();
+            ->ignoreUnreadableDirs();
 
         // Listed first: the tracks whose file is gone have to be known before reading the new files.
+        // Only the path, size and time of each file: an SplFileInfo takes about 8 KB (PHP gives each one a buffer for
+        // the longest possible path), 70 MB for 8,400 files, so the Finder's objects are never kept, and the paths
+        // are sorted here rather than with sortByName(), which holds them all.
         $seen = [];
         foreach ($files as $file) {
-            $seen[$file->getRelativePathname()] = $file;
+            $seen[$file->getRelativePathname()] = ['size' => (int) $file->getSize(), 'modifiedAt' => (int) $file->getMTime()];
         }
+        ksort($seen, \SORT_STRING);
+        $prefix = rtrim($root, '/').'/';
 
         if ([] === $seen && [] !== $known) {
             throw new LibraryUnavailable(\sprintf('No audio files found in "%s", but the library has %d tracks. Is the music folder mounted? Nothing was removed.', $root, \count($known)));
@@ -94,18 +98,18 @@ final class LibraryScanner
         $total = \count($seen);
         $done = 0;
 
-        foreach ($seen as $path => $file) {
+        foreach ($seen as $path => $current) {
             $progress(ScanPhase::Files, $done++, $total);
             $path = (string) $path;
             $state = $known[$path] ?? null;
 
-            if (!$full && null !== $state && $state['size'] === (int) $file->getSize() && $state['modifiedAt'] === (int) $file->getMTime()) {
+            if (!$full && null !== $state && $state['size'] === $current['size'] && $state['modifiedAt'] === $current['modifiedAt']) {
                 ++$report->unchanged;
                 continue;
             }
 
             try {
-                $metadata = $this->tagReader->read($file);
+                $metadata = $this->tagReader->read(new \SplFileInfo($prefix.$path));
             } catch (UnreadableAudioFile $e) {
                 $report->failed[$path] = $e->getMessage();
                 continue;

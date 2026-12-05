@@ -33,6 +33,7 @@ deleted.
 | [0020](0020-downloads-for-offline-playback.md) | Downloads for offline playback: manifests of signed files, original or Opus as the client chooses; no archives | 2026-11-14 | Accepted |
 | [0021](0021-no-secrets-in-committed-files.md) | No secrets in committed `.env` files (generated per machine in `.env.local`); production refuses empty or sample secrets | 2026-11-15 | Accepted |
 | [0022](0022-favorites-in-american-spelling.md) | Favorites in American spelling: `/favorite` endpoints and field, the table renamed in place with its indexes and constraints | 2026-11-30 | Accepted |
+| [0023](0023-scans-that-run-out-of-memory.md) | Scans that ran out of memory: the scanner lists paths only, the profiler forgets queries on `clear()`, `GET /api/library/scan` fails dead scans; `memory_limit` 512 MB | 2026-12-05 | Accepted |
 
 Not recorded here: Opus streaming for FLAC tracks (`e5a61c1`, 2026-11-10) was designed in this repository; the
 README, the technical guide and CLAUDE.md describe it.

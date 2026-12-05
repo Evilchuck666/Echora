@@ -18,8 +18,9 @@ use Symfony\Component\Uid\Uuid;
  *
  * While a scan runs, its phase and progress are written to it (LibraryScanProgress). Asking for a scan while another is
  * queued or running is refused. A scan runs under a lock (symfony/lock, PostgreSQL
- * advisory): one that is still "running" while nobody holds the lock was interrupted (the container stopped), and is
- * marked failed when the next scan is asked for, so it never blocks the others.
+ * advisory): one that is still "running" while nobody holds the lock was interrupted (the container stopped, or PHP
+ * ran out of memory), and is marked failed when the next scan is asked for or the latest one is read, so it never
+ * blocks the others.
  */
 final readonly class LibraryScans
 {
@@ -135,21 +136,39 @@ final readonly class LibraryScans
     }
 
     /**
-     * Scans "running" while nobody runs them (the container stopped mid-scan), or queued for too long.
+     * Fails the scans that nobody will finish: "running" while nobody holds the run lock (the server or its worker
+     * stopped mid-scan, or PHP ran out of memory, which no catch block sees), or queued for too long. Called before
+     * recording a new scan, and by GET /api/library/scan, so that clients following a scan see it fail instead of
+     * waiting forever (docs/decisions/0023).
      */
-    private function failAbandoned(): void
+    public function failAbandoned(): void
     {
         foreach ($this->scans->findPending() as $scan) {
             if (ScanStatus::Running === $scan->getStatus()) {
-                $probe = $this->locks->createLock(self::RUN_LOCK);
-                if ($probe->acquire(false)) {
-                    $probe->release();
-                    $scan->fail('The scan was interrupted (the server or its worker stopped). Scan again.');
-                }
+                $this->failUnlessRunning($scan);
             } elseif ($scan->getRequestedAt()->getTimestamp() < time() - self::QUEUED_AT_MOST_SECONDS) {
                 $scan->fail('The scan never started: the library worker did not pick it up. Scan again.');
             }
         }
         $this->entityManager->flush();
+    }
+
+    private function failUnlessRunning(LibraryScan $scan): void
+    {
+        $probe = $this->locks->createLock(self::RUN_LOCK);
+        if (!$probe->acquire(false)) {
+            return;
+        }
+
+        try {
+            // Read it again under the lock: it may have finished (and the lock been released) since it was loaded.
+            $this->entityManager->refresh($scan);
+            if (ScanStatus::Running === $scan->getStatus()) {
+                $scan->fail('The scan was interrupted (the server or its worker stopped, or PHP ran out of memory: see the server\'s logs). Scan again.');
+                $this->entityManager->flush();
+            }
+        } finally {
+            $probe->release();
+        }
     }
 }

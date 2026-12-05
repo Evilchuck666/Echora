@@ -231,6 +231,18 @@ final class LibraryScannerTest extends KernelTestCase
         self::assertSame(5, $this->entityManager()->getRepository(Track::class)->count(), 'Nothing was removed.');
     }
 
+    public function testTheProfilerForgetsTheQueriesOfEachBatch(): void
+    {
+        $this->scanner()->scan($this->library);
+
+        // In debug mode, a scan of a large library ran out of memory keeping every query for the profiler.
+        $data = self::getContainer()->get('doctrine.debug_data_holder')->getData();
+        self::assertIsArray($data['default'] ?? null);
+        $sql = array_column($data['default'], 'sql');
+        self::assertNotSame([], $sql, 'The queries after the last batch are still profiled.');
+        self::assertSame([], preg_grep('/^INSERT INTO track\b/', $sql), 'Forgotten when the batch cleared the entity manager.');
+    }
+
     public function testAMissingFolderIsReported(): void
     {
         $this->expectException(LibraryUnavailable::class);

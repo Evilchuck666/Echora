@@ -8,7 +8,7 @@ tests. For a quick start, see the [README](README.md).
 
 ## Your music library
 
-Every scan, whoever started it, is recorded with its report (added, moved, updated, unchanged, removed and unreadable files): `GET /api/library/scan` shows the latest one, `GET /api/library/scans` all of them, to administrators. While a scan runs, it shows how far it got: its `phase` (`listing` the files, reading the `files`, the album `covers`, then the `artist_images`, which can be slow as TheAudioDB allows 30 lookups a minute) and how many of the phase's files, albums or artists are done (`phaseDone` out of `phaseTotal`).
+Every scan, whoever started it, is recorded with its report (added, moved, updated, unchanged, removed and unreadable files): `GET /api/library/scan` shows the latest one, `GET /api/library/scans` all of them, to administrators. While a scan runs, it shows how far it got: its `phase` (`listing` the files, reading the `files`, the album `covers`, then the `artist_images`, which can be slow as TheAudioDB allows 30 lookups a minute) and how many of the phase's files, albums or artists are done (`phaseDone` out of `phaseTotal`). A scan that stops halfway (the server or its worker stopped, or PHP ran out of memory) shows as `failed` the next time it is asked for, with the reason in the server's logs: scan again.
 
 Echora reads FLAC and MP3 files in any folder layout, and uses these tags:
 

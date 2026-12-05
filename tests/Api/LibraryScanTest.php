@@ -9,6 +9,7 @@ use App\Library\ScanTrigger;
 use App\Message\ScanLibrary;
 use App\MessageHandler\ScanLibraryHandler;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
@@ -105,6 +106,33 @@ final class LibraryScanTest extends ApiTestCase
         self::assertStringContainsString('interrupted', $history[1]['error']);
     }
 
+    public function testAScanWhoseProcessDiedIsShownFailedToThoseFollowingIt(): void
+    {
+        $this->recordRunningScan();
+
+        $scan = $this->request('GET', '/api/library/scan')->toArray();
+
+        self::assertSame('failed', $scan['status'], 'Nobody holds its lock: its process died (out of memory, stopped) and it will never finish.');
+        self::assertIsString($scan['error']);
+        self::assertStringContainsString('interrupted', $scan['error']);
+    }
+
+    public function testAScanStillRunningIsShownRunning(): void
+    {
+        $id = $this->recordRunningScan();
+        // As the library worker holds it while scanning.
+        $lock = self::getContainer()->get(LockFactory::class)->createLock('library-scan');
+        self::assertTrue($lock->acquire());
+
+        try {
+            $scan = $this->request('GET', '/api/library/scan')->toArray();
+        } finally {
+            $lock->release();
+        }
+
+        self::assertSame([$id, 'running'], [$scan['id'], $scan['status']]);
+    }
+
     public function testOnlyAdministratorsScan(): void
     {
         $this->token = self::tokenFor(self::createUser('listener'));
@@ -146,6 +174,20 @@ final class LibraryScanTest extends ApiTestCase
             $this->pending[] = $message;
         }
         $transport->reset();
+    }
+
+    /**
+     * A scan as its process leaves it in the database while it runs.
+     */
+    private function recordRunningScan(): string
+    {
+        $entityManager = self::getContainer()->get(EntityManagerInterface::class);
+        $scan = new LibraryScan(true, ScanTrigger::Api);
+        $scan->start();
+        $entityManager->persist($scan);
+        $entityManager->flush();
+
+        return $scan->getId()->toRfc4122();
     }
 
     /**
