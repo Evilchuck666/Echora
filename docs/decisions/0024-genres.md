@@ -51,4 +51,4 @@ proposed once the library showed every track had one.
 
 ## Commits
 
-- The commit that adds this record.
+- `52d09b5` feat(genres): list genres with counts and covers, and filter albums and artists by genre
