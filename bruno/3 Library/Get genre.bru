@@ -1,0 +1,23 @@
+meta {
+  name: Get genre
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}{{genreIri}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("returns the genre found by List genres", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body["@id"]).to.equal(bru.getVar("genreIri"));
+    expect(res.body.name).to.equal(bru.getVar("genre"));
+  });
+}
+
+docs {
+  The genre found by **List genres**, by its IRI (`/api/genres/{name}`, the name exact; a name with a slash keeps it in the path). 404 when no track has that genre.
+}

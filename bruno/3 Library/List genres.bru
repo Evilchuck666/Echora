@@ -1,0 +1,35 @@
+meta {
+  name: List genres
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/genres
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  if (res.status === 200 && res.body.member.length > 0) {
+    bru.setVar("genre", res.body.member[0].name);
+    bru.setVar("genreIri", res.body.member[0]["@id"]);
+  }
+}
+
+tests {
+  test("lists genres by name, with their counts", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.member).to.be.an("array");
+    expect(res.body.totalItems).to.equal(res.body.member.length);
+    res.body.member.forEach((genre) => {
+      expect(genre.trackCount).to.be.at.least(1);
+      expect(genre.albumCount).to.be.at.least(1);
+      expect(genre.covers).to.be.an("array").with.lengthOf.at.most(4);
+    });
+  });
+}
+
+docs {
+  Every genre the tracks are tagged with, by name, at once (not paginated; docs/decisions/0024): how many artists (album artists), albums and tracks it has, and up to 4 signed album covers for a mosaic. Remembers the first one as `genre` (its name, for the `genre` filters of **List artists**, **List albums** and **List tracks**) and `genreIri` for **Get genre**.
+}

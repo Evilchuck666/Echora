@@ -12,6 +12,7 @@ get {
 
 params:query {
   ~name: 
+  ~genre: {{genre}}
   ~page: 1
 }
 
@@ -34,5 +35,5 @@ tests {
 }
 
 docs {
-  Artists sorted by name. Enable `name` to search (case-insensitive, partial match). Remembers the first artist as `artistIri`, and the first one with an image for **4 Media** (`coverArtistIri`, `artistCoverUrl`).
+  Artists sorted by name. Enable `name` to search (case-insensitive, partial match), or `genre` for the artists with albums of the genre found by **List genres**. Remembers the first artist as `artistIri`, and the first one with an image for **4 Media** (`coverArtistIri`, `artistCoverUrl`).
 }

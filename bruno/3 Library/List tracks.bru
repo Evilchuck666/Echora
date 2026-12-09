@@ -1,7 +1,7 @@
 meta {
   name: List tracks
   type: http
-  seq: 4
+  seq: 6
 }
 
 get {
@@ -15,7 +15,7 @@ params:query {
   ~artist: {{artistIri}}
   ~albumArtist: {{artistIri}}
   ~title: 
-  ~genre: 
+  ~genre: {{genre}}
   ~page: 1
 }
 

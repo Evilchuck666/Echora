@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\QueryParameter;
+use App\Doctrine\GenreFilter;
 use App\Repository\ArtistRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -22,6 +23,7 @@ use Symfony\Component\Uid\Uuid;
     operations: [
         new GetCollection(parameters: [
             'name' => new QueryParameter(filter: new PartialSearchFilter(), property: 'name', description: 'Part of the artist name, case-insensitive'),
+            'genre' => new QueryParameter(filter: new GenreFilter('album.artist'), schema: ['type' => 'string'], castToArray: false, description: 'Genre, exact (see GET /api/genres): the artists with albums of it (their own albums, not appearances on others\')'),
         ]),
         new GetCollection(
             uriTemplate: '/favorites/artists',

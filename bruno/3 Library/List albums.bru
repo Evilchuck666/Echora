@@ -14,6 +14,7 @@ params:query {
   ~artist: {{artistIri}}
   ~title: 
   ~year: 
+  ~genre: {{genre}}
   ~page: 1
 }
 
@@ -43,5 +44,5 @@ tests {
 }
 
 docs {
-  Albums in the order of the library: album artists by name, then each one's albums by year (undated ones last) and title, the album id last so that pages never repeat or skip one. Enable `artist` to list the albums of the artist found by **List artists** (by year and title). Remembers the first album as `albumIri`, and the first one with a cover for **4 Media** (`coverAlbumIri`, `coverUrl`).
+  Albums in the order of the library: album artists by name, then each one's albums by year (undated ones last) and title, the album id last so that pages never repeat or skip one. Enable `artist` to list the albums of the artist found by **List artists** (by year and title), or `genre` for the albums of the genre found by **List genres**. Remembers the first album as `albumIri`, and the first one with a cover for **4 Media** (`coverAlbumIri`, `coverUrl`).
 }

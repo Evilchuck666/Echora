@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\QueryParameter;
+use App\Doctrine\GenreFilter;
 use App\Repository\AlbumRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -28,6 +29,7 @@ use Symfony\Component\Uid\Uuid;
             'artist' => new QueryParameter(filter: new IriFilter(), property: 'artist', description: 'IRI of the album artist, e.g. /api/artists/{id}'),
             'title' => new QueryParameter(filter: new PartialSearchFilter(), property: 'title', description: 'Part of the album title, case-insensitive'),
             'year' => new QueryParameter(filter: new ExactFilter(), property: 'year', description: 'Release year'),
+            'genre' => new QueryParameter(filter: new GenreFilter('album'), schema: ['type' => 'string'], castToArray: false, description: 'Genre, exact (see GET /api/genres): the albums with tracks of it'),
         ]),
         // Before Get, so /albums/recently-added isn't taken for the album with the id "recently-added".
         new GetCollection(
