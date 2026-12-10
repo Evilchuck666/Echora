@@ -21,6 +21,8 @@ services:
       # may call the API from a browser ("^$$" matches no origin). See prod.env.example.
       CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-^$$}
       THEAUDIODB_API_KEY: ${THEAUDIODB_API_KEY-123}
+      LRCLIB_URL: ${LRCLIB_URL-https://lrclib.net}
+      LRCLIB_API_KEY: ${LRCLIB_API_KEY-}
       REFRESH_TOKEN_GRACE_SECONDS: ${REFRESH_TOKEN_GRACE_SECONDS:-300}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}

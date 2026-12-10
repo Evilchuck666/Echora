@@ -18,4 +18,7 @@ enum ScanPhase: string
 
     /** Finding the image of each artist, and looking up the missing ones on TheAudioDB (30 a minute at most). */
     case ArtistImages = 'artist_images';
+
+    /** Looking up on LRCLIB the lyrics of the tracks without any (docs/decisions/0025). */
+    case Lyrics = 'lyrics';
 }

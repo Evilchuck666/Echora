@@ -44,6 +44,7 @@ final class LibraryScanner
         private readonly TagReader $tagReader,
         private readonly AlbumCovers $albumCovers,
         private readonly ArtistImages $artistImages,
+        private readonly TrackLyrics $trackLyrics,
         private readonly PlaylistRepository $playlists,
         #[Autowire('%env(resolve:MUSIC_LIBRARY_PATH)%')]
         private readonly string $musicLibraryPath,
@@ -53,7 +54,7 @@ final class LibraryScanner
     /**
      * @param string|null                                $directory Folder to scan; defaults to MUSIC_LIBRARY_PATH
      * @param bool                                       $full      Read every file again, even unchanged ones (e.g. after an update that reads more tags)
-     * @param bool                                       $download  Look up the albums without a cover and the artists without an image on TheAudioDB
+     * @param bool                                       $download  Look up the albums without a cover and the artists without an image on TheAudioDB, and the tracks without lyrics on LRCLIB
      * @param (callable(ScanPhase, int, int): void)|null $progress  Told the phase, and how many of its items are done
      *                                                              out of how many, as the scan goes
      *
@@ -144,6 +145,7 @@ final class LibraryScanner
         $this->artists->deleteWithoutAlbumsOrTracks();
         $this->albumCovers->update($root, $download, $report, $progress);
         $this->artistImages->update($root, $download, $report, $progress);
+        $this->trackLyrics->update($download, $report, $progress);
 
         return $report;
     }

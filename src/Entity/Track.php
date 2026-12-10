@@ -11,6 +11,8 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Library\AudioMetadata;
+use App\Library\FoundLyrics;
+use App\Library\SyncedLyrics;
 use App\Repository\TrackRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Types\UuidType;
@@ -80,10 +82,33 @@ class Track
     #[Groups(['track:read'])]
     private ?string $genre;
 
-    /** Unsynchronized lyrics from the tags, lines separated by \n. */
+    /**
+     * Lyrics from the tags, lines separated by \n: unsynchronized, or LRC when a tagger wrote them so. Exposed, with
+     * the downloaded ones, by getLyrics() and getSyncedLyrics().
+     */
     #[ORM\Column(type: 'text', nullable: true)]
-    #[Groups(['track:item'])]
     private ?string $lyrics;
+
+    /**
+     * Lyrics found on LRCLIB (App\Library\TrackLyrics, docs/decisions/0025) for a track whose tags have none,
+     * unsynchronized; kept apart from the tags' so reading the file again doesn't lose them. Not exposed as such.
+     */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $downloadedLyrics = null;
+
+    /** The same lyrics with their timing (LRC), when LRCLIB has it. */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $downloadedSyncedLyrics = null;
+
+    /** Whether LRCLIB says the track is instrumental: it has no lyrics, and isn't asked for them again. */
+    #[ORM\Column(options: ['default' => false])]
+    #[ApiProperty(description: 'Whether the track is known to be instrumental (from LRCLIB): it has no lyrics')]
+    #[Groups(['track:read'])]
+    private bool $instrumental = false;
+
+    /** When LRCLIB was last asked for its lyrics (null: never); one it didn't know is asked again a month later. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lyricsLookedUpAt = null;
 
     /** Container format: "flac" or "mp3". */
     #[ORM\Column(length: 16)]
@@ -162,10 +187,22 @@ class Track
         AudioMetadata $metadata,
     ) {
         $this->id = Uuid::v7();
-        $this->update($album, $artist, $metadata);
+        $this->assign($album, $artist, $metadata);
     }
 
+    /**
+     * The file was read again: its tags may have changed.
+     */
     public function update(Album $album, Artist $artist, AudioMetadata $metadata): void
+    {
+        // Retagged as another song (not a new cover or a fixed track number): the lyrics found for the old one go.
+        if ($this->title !== $metadata->title || !$this->artist->getId()->equals($artist->getId())) {
+            $this->forgetDownloadedLyrics();
+        }
+        $this->assign($album, $artist, $metadata);
+    }
+
+    private function assign(Album $album, Artist $artist, AudioMetadata $metadata): void
     {
         $this->album = $album;
         $this->artist = $artist;
@@ -276,9 +313,55 @@ class Track
         return $this->genre;
     }
 
+    /**
+     * The words of the lyrics, a line each: the tags' (without their timing, if they are LRC), or else those found on
+     * LRCLIB. Only with a single track (GET /api/tracks/{id}), to keep lists light.
+     */
+    #[ApiProperty(description: 'The lyrics, lines separated by \\n: from the tags of the file, or else found on LRCLIB (see lyricsSource). Left out without any')]
+    #[Groups(['track:item'])]
     public function getLyrics(): ?string
     {
-        return $this->lyrics;
+        if (null !== $this->lyrics) {
+            return SyncedLyrics::isSynced($this->lyrics) ? SyncedLyrics::plain($this->lyrics) : $this->lyrics;
+        }
+
+        return $this->downloadedLyrics;
+    }
+
+    /**
+     * The lyrics line by line with when each starts, from LRC tags or LRCLIB, or null when only the words are known.
+     *
+     * @return list<array{time: float, text: string}>|null
+     */
+    #[ApiProperty(
+        description: 'The lyrics with their timing, when known: each line with when it starts, in seconds from the start of the track, in order. An empty text is a pause in the singing. Left out when only the words are known (see lyrics)',
+        schema: [
+            'type' => ['array', 'null'],
+            'items' => [
+                'type' => 'object',
+                'properties' => ['time' => ['type' => 'number', 'example' => 36.73], 'text' => ['type' => 'string']],
+                'required' => ['time', 'text'],
+            ],
+        ],
+    )]
+    #[Groups(['track:item'])]
+    public function getSyncedLyrics(): ?array
+    {
+        if (null !== $this->lyrics) {
+            return SyncedLyrics::isSynced($this->lyrics) ? SyncedLyrics::lines($this->lyrics) : null;
+        }
+
+        return null === $this->downloadedSyncedLyrics ? null : SyncedLyrics::lines($this->downloadedSyncedLyrics);
+    }
+
+    /**
+     * Where the lyrics come from, so clients can credit LRCLIB.
+     */
+    #[ApiProperty(description: 'Where the lyrics come from: "tags" (the file) or "lrclib" (lrclib.net, credit it); left out without any', schema: ['type' => ['string', 'null'], 'enum' => ['tags', 'lrclib', null]])]
+    #[Groups(['track:item'])]
+    public function getLyricsSource(): ?string
+    {
+        return null !== $this->lyrics ? 'tags' : (null !== $this->downloadedLyrics ? 'lrclib' : null);
     }
 
     /**
@@ -288,7 +371,40 @@ class Track
     #[Groups(['track:read'])]
     public function getHasLyrics(): bool
     {
-        return null !== $this->lyrics;
+        return null !== $this->lyrics || null !== $this->downloadedLyrics;
+    }
+
+    public function isInstrumental(): bool
+    {
+        return $this->instrumental;
+    }
+
+    /**
+     * Whether to ask LRCLIB for its lyrics: it has none and isn't instrumental, and LRCLIB wasn't asked since then.
+     */
+    public function needsLyricsLookup(\DateTimeImmutable $lookUpBefore): bool
+    {
+        return null === $this->lyrics && null === $this->downloadedLyrics && !$this->instrumental
+            && (null === $this->lyricsLookedUpAt || $this->lyricsLookedUpAt < $lookUpBefore);
+    }
+
+    /**
+     * What LRCLIB answered (null: it doesn't know the track), at that moment.
+     */
+    public function setDownloadedLyrics(?FoundLyrics $found, \DateTimeImmutable $lookedUpAt): void
+    {
+        $this->downloadedLyrics = $found?->plain;
+        $this->downloadedSyncedLyrics = null === $found?->plain ? null : $found->synced;
+        $this->instrumental = null === $found?->plain && true === $found?->instrumental;
+        $this->lyricsLookedUpAt = $lookedUpAt;
+    }
+
+    private function forgetDownloadedLyrics(): void
+    {
+        $this->downloadedLyrics = null;
+        $this->downloadedSyncedLyrics = null;
+        $this->instrumental = false;
+        $this->lyricsLookedUpAt = null;
     }
 
     public function getFormat(): string

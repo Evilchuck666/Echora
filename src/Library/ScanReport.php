@@ -22,6 +22,13 @@ final class ScanReport
     /** Why TheAudioDB lookups (album covers, artist images) stopped during this scan, if they did. */
     public ?string $theAudioDbFailure = null;
 
+    /** Tracks whose lyrics were found on LRCLIB, and tracks it didn't know (asked again a month later). */
+    public int $lyricsDownloaded = 0;
+    public int $lyricsNotFound = 0;
+
+    /** Why LRCLIB lookups (lyrics) stopped during this scan, if they did. */
+    public ?string $lrclibFailure = null;
+
     /** @var array<string, string> Error message per file path (relative to the library) */
     public array $failed = [];
 }

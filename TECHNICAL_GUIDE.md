@@ -8,7 +8,7 @@ tests. For a quick start, see the [README](README.md).
 
 ## Your music library
 
-Every scan, whoever started it, is recorded with its report (added, moved, updated, unchanged, removed and unreadable files): `GET /api/library/scan` shows the latest one, `GET /api/library/scans` all of them, to administrators. While a scan runs, it shows how far it got: its `phase` (`listing` the files, reading the `files`, the album `covers`, then the `artist_images`, which can be slow as TheAudioDB allows 30 lookups a minute) and how many of the phase's files, albums or artists are done (`phaseDone` out of `phaseTotal`). A scan that stops halfway (the server or its worker stopped, or PHP ran out of memory) shows as `failed` the next time it is asked for, with the reason in the server's logs: scan again.
+Every scan, whoever started it, is recorded with its report (added, moved, updated, unchanged, removed and unreadable files): `GET /api/library/scan` shows the latest one, `GET /api/library/scans` all of them, to administrators. While a scan runs, it shows how far it got: its `phase` (`listing` the files, reading the `files`, the album `covers`, the `artist_images`, which can be slow as TheAudioDB allows 30 lookups a minute, then the `lyrics` looked up on LRCLIB) and how many of the phase's files, albums or artists are done (`phaseDone` out of `phaseTotal`). A scan that stops halfway (the server or its worker stopped, or PHP ran out of memory) shows as `failed` the next time it is asked for, with the reason in the server's logs: scan again.
 
 Echora reads FLAC and MP3 files in any folder layout, and uses these tags:
 
@@ -21,12 +21,16 @@ Echora reads FLAC and MP3 files in any folder layout, and uses these tags:
 | Year | `DATE` | `TYER` / `TDRC` | Empty |
 | Track and disc number | `TRACKNUMBER`, `DISCNUMBER` | `TRCK`, `TPOS` | Empty |
 | Genre | `GENRE` | `TCON` | Empty |
-| Lyrics | `LYRICS` / `UNSYNCEDLYRICS` | `USLT` | Empty |
+| Lyrics | `LYRICS` / `UNSYNCEDLYRICS` (plain or LRC) | `USLT` (plain or LRC) | Looked up on LRCLIB |
 | ReplayGain | `REPLAYGAIN_TRACK_GAIN`, `REPLAYGAIN_TRACK_PEAK`, `REPLAYGAIN_ALBUM_GAIN`, `REPLAYGAIN_ALBUM_PEAK` | `TXXX` frames with those names (any case), `RVA2`, or the LAME header | Empty |
 
 ReplayGain tags are written by tools such as foobar2000, Mp3tag, `metaflac --add-replay-gain` or `rsgain`: they say how many decibels to apply so that every track (or every album, keeping its own dynamics) plays as loud. Echora reads them and the API gives them to players, which apply them; files without them play as they are. Tracks scanned before Echora read these tags get them with `app:library:scan --full` (or `POST /api/library/scan` with `{"full": true}`), once.
 
 Albums without a cover in their folder and artists without an image of their own are looked up on [TheAudioDB](https://www.theaudiodb.com), and the cover or photo is downloaded (images by TheAudioDB's community; see its [terms](https://www.theaudiodb.com/docs_terms_of_use.php)). Only an exact match is taken: same album artist and album title (or artist name), ignoring case and accents. A scan sends at most 30 lookups a minute, as TheAudioDB's free key allows, so the first scan of a large library without covers can take a while; an album or artist that wasn't found is asked again a month later, and a cover added to the album folder later replaces the downloaded one. Scan with `--offline` to skip the lookups, or set `THEAUDIODB_API_KEY` empty (in `.env.local`, or in `prod.env` in production) to never contact TheAudioDB.
+
+Tracks without lyrics in their tags are looked up on [LRCLIB](https://lrclib.net), a free and open database of lyrics, many of them synchronized line by line, as the last step of a scan (`lyrics`). The scan sends LRCLIB each such track's artist, title, album and duration, one track at a time; LRCLIB matches the duration within 2 seconds, and the album is left out on a second try (editions such as "(2014 Deluxe Edition)" often differ). LRCLIB allows about 90 requests a minute: the scan spaces them 0.7 s apart, and waits out a refusal (429) or an overload (503) as long as its `Retry-After` says before asking again. Set `LRCLIB_API_KEY` to the key of an application registered (free) at [lrclib.net/developers](https://lrclib.net/developers) for far more requests a minute. Lyrics found are kept apart from the tags, so reading the file again keeps them, and the tags' lyrics always win; a track retagged as another song is looked up again. A track LRCLIB doesn't know is asked again a month later, one it knows as instrumental never again. The first scan of a large library asks for nearly every track and takes about 2 hours for 8,000 tracks without a key (the music it found is available meanwhile, but another scan can't start until it ends); later scans only ask for new tracks. A third refusal in a row, a wait of more than 5 minutes or an error of LRCLIB stops the lookups until the next scan (`lrclibFailure` in the report). Scan with `--offline` to skip them, or set `LRCLIB_URL` empty to never contact LRCLIB.
+
+A single track (`GET /api/tracks/{id}`) gives its `lyrics` (the words, a line each), `syncedLyrics` when their timing is known (each line with the second it starts at, `[{"time": 36.73, "text": "..."}]`; an empty text is a pause in the singing), and `lyricsSource`: `tags` or `lrclib` (credit LRCLIB when showing its lyrics). Every track says `hasLyrics` and `instrumental`. LRC written in the tags by a tagger is read the same way.
 
 The API serves artist images as thumbnails: square JPEGs of at most 300 pixels a side, made on the first request and kept in `var/media`.
 
@@ -98,7 +102,7 @@ Likewise, every album (also when embedded in a track) includes a `coverUrl`, and
 | `GET /api/genres` | The genres of the library, by name, at once (not paginated): `name`, `artistCount`, `albumCount`, `trackCount` and up to 4 signed `covers` for a mosaic |
 | `GET /api/genres/{name}` | One genre (404 when no track has it). The name is exact, and may hold a slash (`/api/genres/Rock/Pop`) |
 | `GET /api/search?q=...` | Artists, albums and tracks matching a search, at once (see below) |
-| `GET /api/{artists,albums,tracks}/{id}` | One item. A single track also includes its `lyrics`; lists only say `hasLyrics` |
+| `GET /api/{artists,albums,tracks}/{id}` | One item. A single track also includes its `lyrics`, `syncedLyrics` and `lyricsSource`; lists only say `hasLyrics` |
 | `GET /api/tracks/{id}/stream` | The audio file, with HTTP Range support. Use the track's `streamUrl` |
 | `GET /api/tracks/{id}/stream/opus` | The audio of a FLAC track converted to Opus, with HTTP Range support. Use the track's `opusStreamUrl` |
 | `POST /api/transcodes` | Converts the next tracks of a queue to Opus in the background (202 at once; see below) |

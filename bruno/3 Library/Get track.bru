@@ -20,10 +20,17 @@ tests {
     expect(res.body.hasLyrics).to.be.a("boolean");
     if (res.body.hasLyrics) {
       expect(res.body.lyrics).to.be.a("string");
+      expect(res.body.lyricsSource).to.be.oneOf(["tags", "lrclib"]);
+    }
+    if (res.body.syncedLyrics) {
+      res.body.syncedLyrics.forEach((line) => {
+        expect(line.time).to.be.a("number");
+        expect(line.text).to.be.a("string");
+      });
     }
   });
 }
 
 docs {
-  The track found by **List tracks**, with its lyrics (lists only say `hasLyrics`). With ReplayGain tags in its file, `replayGain` holds `trackGain`/`albumGain` (dB) and `trackPeak`/`albumPeak` (1.0 = full scale), those the file has; it is left out without any (tracks scanned before need a full scan).
+  The track found by **List tracks**, with its lyrics (lists only say `hasLyrics`): `lyrics`, `syncedLyrics` when their timing is known (each line with the second it starts at), and `lyricsSource`, `tags` or `lrclib` (looked up on lrclib.net by the scans, docs/decisions/0025). With ReplayGain tags in its file, `replayGain` holds `trackGain`/`albumGain` (dB) and `trackPeak`/`albumPeak` (1.0 = full scale), those the file has; it is left out without any (tracks scanned before need a full scan).
 }

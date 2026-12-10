@@ -129,6 +129,37 @@ class TrackRepository extends ServiceEntityRepository
     }
 
     /**
+     * The tracks to ask LRCLIB for their lyrics (App\Library\TrackLyrics): without lyrics of their own or found, not
+     * instrumental, and never asked or not found since `$lookUpBefore`; in the order of the library.
+     *
+     * @return list<string> Identifiers (RFC 4122)
+     */
+    public function findIdsNeedingLyrics(\DateTimeImmutable $lookUpBefore): array
+    {
+        $ids = $this->createQueryBuilder('t')
+            ->select('t.id')
+            ->innerJoin('t.album', 'al')
+            ->innerJoin('al.artist', 'aa')
+            ->where('t.lyrics IS NULL AND t.downloadedLyrics IS NULL AND t.instrumental = false')
+            ->andWhere('t.lyricsLookedUpAt IS NULL OR t.lyricsLookedUpAt < :before')
+            ->setParameter('before', $lookUpBefore)
+            ->orderBy('aa.name')
+            ->addOrderBy('al.year')
+            ->addOrderBy('al.title')
+            ->addOrderBy('t.discNumber')
+            ->addOrderBy('t.trackNumber')
+            ->addOrderBy('t.id')
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_values(array_map(static function (mixed $id): string {
+            \assert($id instanceof Uuid || \is_string($id));
+
+            return $id instanceof Uuid ? $id->toRfc4122() : Uuid::fromString($id)->toRfc4122();
+        }, $ids));
+    }
+
+    /**
      * @return list<string> Identifiers (RFC 4122) of every track
      */
     public function findAllIds(): array

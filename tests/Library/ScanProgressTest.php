@@ -27,7 +27,9 @@ final class ScanProgressTest extends KernelTestCase
         });
 
         $phases = array_values(array_unique(array_map(static fn (array $call): string => $call[0]->value, $calls)));
-        self::assertSame(['listing', 'files', 'covers', 'artist_images'], $phases);
+        // Lyrics last; offline, nothing to look up: 0 of 0.
+        self::assertSame(['listing', 'files', 'covers', 'artist_images', 'lyrics'], $phases);
+        self::assertSame([[ScanPhase::Lyrics, 0, 0]], array_values(array_unique(array_filter($calls, static fn (array $call): bool => ScanPhase::Lyrics === $call[0]), \SORT_REGULAR)));
         foreach ([ScanPhase::Files, ScanPhase::Covers, ScanPhase::ArtistImages] as $phase) {
             $ofPhase = array_values(array_filter($calls, static fn (array $call): bool => $phase === $call[0]));
             $done = array_column($ofPhase, 1);

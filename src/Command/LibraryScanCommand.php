@@ -29,7 +29,7 @@ final readonly class LibraryScanCommand
         ?string $directory = null,
         #[Option('Read every file again, even unchanged ones (e.g. after an update of Echora that reads more tags)')]
         bool $full = false,
-        #[Option('Don\'t look up album covers and artist images on TheAudioDB (the album and artist folders are still searched)')]
+        #[Option('Don\'t look up album covers and artist images on TheAudioDB, nor lyrics on LRCLIB (the album and artist folders and the tags are still read)')]
         bool $offline = false,
         #[Option('Run by the nightly job (frankenphp/crontab): a scan already queued or running is not an error')]
         bool $scheduled = false,
@@ -66,6 +66,8 @@ final readonly class LibraryScanCommand
             ['Covers downloaded' => $scan->getCoversDownloaded()],
             ['Artist images updated' => $scan->getArtistImagesUpdated()],
             ['Artist images downloaded' => $scan->getArtistImagesDownloaded()],
+            ['Lyrics downloaded' => $scan->getLyricsDownloaded()],
+            ['Lyrics not found' => $scan->getLyricsNotFound()],
             ['Failed' => $scan->getFailed()],
         );
 
@@ -81,6 +83,9 @@ final readonly class LibraryScanCommand
 
         if (null !== $scan->getTheAudioDbFailure()) {
             $io->warning(\sprintf('%s The remaining album covers and artist images will be looked up on the next scan.', $scan->getTheAudioDbFailure()));
+        }
+        if (null !== $scan->getLrclibFailure()) {
+            $io->warning(\sprintf('%s The lyrics of the remaining tracks will be looked up on the next scan.', $scan->getLrclibFailure()));
         }
     }
 }

@@ -172,6 +172,21 @@ class LibraryScan
     #[Groups(['library_scan:read'])]
     private ?string $theAudioDbFailure = null;
 
+    #[ORM\Column(nullable: true)]
+    #[ApiProperty(description: 'Tracks whose lyrics were found on LRCLIB')]
+    #[Groups(['library_scan:read'])]
+    private ?int $lyricsDownloaded = null;
+
+    #[ORM\Column(nullable: true)]
+    #[ApiProperty(description: 'Tracks LRCLIB had no lyrics for: they are asked again a month later')]
+    #[Groups(['library_scan:read'])]
+    private ?int $lyricsNotFound = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    #[ApiProperty(description: 'Why LRCLIB lookups stopped during the scan, if they did: the rest waits for the next scan')]
+    #[Groups(['library_scan:read'])]
+    private ?string $lrclibFailure = null;
+
     #[ORM\Column(type: 'text', nullable: true)]
     #[ApiProperty(description: 'Why the scan failed')]
     #[Groups(['library_scan:read'])]
@@ -305,6 +320,21 @@ class LibraryScan
         return $this->theAudioDbFailure;
     }
 
+    public function getLyricsDownloaded(): ?int
+    {
+        return $this->lyricsDownloaded;
+    }
+
+    public function getLyricsNotFound(): ?int
+    {
+        return $this->lyricsNotFound;
+    }
+
+    public function getLrclibFailure(): ?string
+    {
+        return $this->lrclibFailure;
+    }
+
     public function getError(): ?string
     {
         return $this->error;
@@ -333,6 +363,9 @@ class LibraryScan
         $this->artistImagesUpdated = $report->artistImagesUpdated;
         $this->artistImagesDownloaded = $report->artistImagesDownloaded;
         $this->theAudioDbFailure = $report->theAudioDbFailure;
+        $this->lyricsDownloaded = $report->lyricsDownloaded;
+        $this->lyricsNotFound = $report->lyricsNotFound;
+        $this->lrclibFailure = $report->lrclibFailure;
     }
 
     public function fail(string $error): void

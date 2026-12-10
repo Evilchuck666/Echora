@@ -252,6 +252,7 @@ jobs:
           POSTGRES_PASSWORD=$(openssl rand -hex 16)
           JWT_PASSPHRASE=$(openssl rand -hex 32)
           THEAUDIODB_API_KEY=
+          LRCLIB_URL=
           EOF
 
       - name: Build the production image

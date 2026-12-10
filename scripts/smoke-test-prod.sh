@@ -145,13 +145,16 @@ if [ "$(json 'data["admin"]')" = True ]; then
     # A quick scan, like the nightly one: only what changed is read. A scan already running (409) is followed instead.
     request "${AUTH[@]}" -X POST -H "Content-Type: application/json" -d '{}' "$BASE/api/library/scan"
     check "a scan is queued at once (or one is already running)" '[ "$(status)" = 202 ] || [ "$(status)" = 409 ]'
+    # Looking up lyrics, the last phase, can take an hour on a library that has never been looked up: once there,
+    # every file has been read.
     for _ in $(seq 1 150); do
         request "${AUTH[@]}" "$BASE/api/library/scan"
         SCAN=$(json 'data["status"]')
-        { [ "$SCAN" = finished ] || [ "$SCAN" = failed ]; } && break
+        PHASE=$(json 'data.get("phase") or ""')
+        { [ "$SCAN" = finished ] || [ "$SCAN" = failed ] || [ "$PHASE" = lyrics ]; } && break
         sleep 2
     done
-    check "the library worker finished it" '[ "$SCAN" = finished ]'
+    check "the library worker finished it (or reached its lyrics)" '[ "$SCAN" = finished ] || [ "$PHASE" = lyrics ]'
 else
     request "${AUTH[@]}" "$BASE/api/library/scan"
     check "only administrators scan the library" '[ "$(status)" = 403 ]'

@@ -35,6 +35,7 @@ deleted.
 | [0022](0022-favorites-in-american-spelling.md) | Favorites in American spelling: `/favorite` endpoints and field, the table renamed in place with its indexes and constraints | 2026-11-30 | Accepted |
 | [0023](0023-scans-that-run-out-of-memory.md) | Scans that ran out of memory: the scanner lists paths only, the profiler forgets queries on `clear()`, `GET /api/library/scan` fails dead scans; `memory_limit` 512 MB | 2026-12-05 | Accepted |
 | [0024](0024-genres.md) | Genres: `GET /api/genres` with counts and covers from several artists, and an exact `genre` filter on albums and artists | 2026-12-09 | Accepted |
+| [0025](0025-lyrics-from-lrclib.md) | Lyrics looked up on LRCLIB for tracks whose tags have none (kept apart from the tags), and given with their timing as `syncedLyrics` | 2026-12-09 | Accepted |
 
 Not recorded here: Opus streaming for FLAC tracks (`e5a61c1`, 2026-11-10) was designed in this repository; the
 README, the technical guide and CLAUDE.md describe it.
