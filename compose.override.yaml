@@ -17,6 +17,11 @@ services:
       - ${MUSIC_DIR:-${HOME}/Music}:/music:ro
       # Keep var/ off the bind-mount for faster I/O on Mac/Windows; comment to inspect from the host.
       - /app/var
+      # Except what can't be made again, in named volumes as in production (compose.prod.yaml): the pictures users
+      # uploaded (var/media) and the nightly backups. In the anonymous volume above they were lost each time the
+      # containers were created anew (docker compose down, then up).
+      - media_dev:/app/var/media
+      - backups_dev:/app/var/backups
       # If you develop on Mac or Windows you can remove the vendor/ directory
       #  from the bind-mount for better performance by enabling the next line:
       #- /app/vendor
@@ -38,3 +43,7 @@ services:
     ports:
       - "5432"
 ###< doctrine/doctrine-bundle ###
+
+volumes:
+  media_dev:
+  backups_dev:
