@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/home/evilchuck/projects/Echora/.codex/hooks/fix-permissions.sh'",
+            "timeout": 120,
+            "statusMessage": "Checking file ownership..."
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/home/evilchuck/projects/Echora/.codex/hooks/php-cs-fixer.sh'",
+            "timeout": 60,
+            "statusMessage": "Formatting PHP with PHP-CS-Fixer..."
+          }
+        ]
+      }
+    ]
+  }
+}
